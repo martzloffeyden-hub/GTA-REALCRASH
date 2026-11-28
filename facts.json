@@ -1,0 +1,462 @@
+{
+  "name": "RealCrash V",
+  "repo": "GTA-REALCRASH",
+  "assembly": "RealCrashV",
+  "category": "driving",
+  "tagline": "BeamNG-style crash consequences for every car you see crash",
+  "summary": "Crashes between traffic cars are measured by delta-V and answered with crumpled bodies, burst radiators, flat tyres, stalled engines, injured and ejected occupants, rollovers, 911 calls and drivers arguing at the roadside. The player is never injured or killed by a crash.",
+  "highlights": [
+    "Impact detection from velocity change over a ring buffer, with teleport and scripted-stop filters",
+    "Localized crumple zones, doors, bonnet and glass, scaled by impact energy and vehicle class",
+    "Radiator leak to overheating, oil leak, fuel tank leak, stall, tyre bursts and bent steering",
+    "Occupant injury by delta-V and seat belt; knocked-out drivers slump on the horn",
+    "Rollovers, fender benders, 911 ambulance and police calls, hit-and-run consequences",
+    "Handling multipliers edited in memory only and restored on exit"
+  ],
+  "how_it_works": "Tracked vehicles within 110 m are scanned every 400 ms and their velocities stored in a ring buffer; a delta-V above the threshold inside a 130 ms window is an impact. CrashRules turns it into severity, zone and per-effect amounts; RealCrash applies them in a fixed order and a 4 Hz loop continues coolant loss and overheating. All player-facing injury and mechanical effects are skipped, so only NPCs and NPC cars suffer.",
+  "controls": [
+    {
+      "keys": "Ctrl+Shift+L",
+      "action": "Toggle the player's seat belt"
+    },
+    {
+      "keys": "Ctrl+Alt+R",
+      "action": "Mod on/off"
+    }
+  ],
+  "requirements": [
+    {
+      "name": "ScriptHookVDotNet 3",
+      "version": "3.7.0 nightly (built against nightly.188)",
+      "required": true
+    }
+  ],
+  "config": [
+    {
+      "section": "General",
+      "key": "Enabled",
+      "default": "true",
+      "description": "Enabled"
+    },
+    {
+      "section": "General",
+      "key": "ShowDamageReport",
+      "default": "true",
+      "description": "Notification \"IMPACT 54 km/h (front) - radiator burst, front-left tyre flat\""
+    },
+    {
+      "section": "General",
+      "key": "DebugOverlay",
+      "default": "false",
+      "description": "Diagnostic text at the top left (tracked vehicles, last impact)"
+    },
+    {
+      "section": "General",
+      "key": "LogCrashes",
+      "default": "true",
+      "description": "Log scripts\\RealCrashV.log (player's impacts and impacts > 35 km/h)"
+    },
+    {
+      "section": "Detection",
+      "key": "MinImpactKmh",
+      "default": "12",
+      "description": "An impact = a sudden change of speed (delta-V) within ImpactWindowMs. Below MinImpactKmh: original GTA behaviour."
+    },
+    {
+      "section": "Detection",
+      "key": "MinLandingImpactKmh",
+      "default": "22",
+      "description": "Landing after a jump (impact from below): higher threshold"
+    },
+    {
+      "section": "Detection",
+      "key": "FatalImpactKmh",
+      "default": "85",
+      "description": "Delta-V considered \"fatal\" (maximum severity of all effects)"
+    },
+    {
+      "section": "Detection",
+      "key": "ImpactWindowMs",
+      "default": "130",
+      "description": "ImpactWindowMs"
+    },
+    {
+      "section": "Detection",
+      "key": "PeakHoldMs",
+      "default": "90",
+      "description": "Time spent measuring the impact peak before applying damage"
+    },
+    {
+      "section": "Detection",
+      "key": "CooldownMs",
+      "default": "250",
+      "description": "CooldownMs"
+    },
+    {
+      "section": "Detection",
+      "key": "RequireCollisionFlag",
+      "default": "false",
+      "description": "true = only accept impacts reported by the game's physics engine. false = also accepts very violent decelerations (more robust)."
+    },
+    {
+      "section": "Deformation",
+      "key": "ExtraDeformation",
+      "default": "1.0",
+      "description": "Extra localized deformation (crumple zones). 0 = none."
+    },
+    {
+      "section": "Deformation",
+      "key": "CrumpleZones",
+      "default": "true",
+      "description": "Several impact points + intrusion into the cabin on a violent impact"
+    },
+    {
+      "section": "Deformation",
+      "key": "PedestrianImpactDents",
+      "default": "true",
+      "description": "Bonnet dented / windscreen starred when a pedestrian is hit"
+    },
+    {
+      "section": "Deformation",
+      "key": "WheelsCanBend",
+      "default": "true",
+      "description": "Bent wheels and wheels that can come off (GTA physics)"
+    },
+    {
+      "section": "Deformation",
+      "key": "WheelsCanBreakOff",
+      "default": "true",
+      "description": "WheelsCanBreakOff"
+    },
+    {
+      "section": "Deformation",
+      "key": "SkipIfModelDeformationBelow",
+      "default": "0.2",
+      "description": "Added vehicles whose creator disabled deformation: no extra deformation"
+    },
+    {
+      "section": "Handling",
+      "key": "Enabled",
+      "default": "true",
+      "description": "Multiplies fDeformationDamageMult of each model IN MEMORY (no .meta file or .rpf modified, original values restored when the script stops)."
+    },
+    {
+      "section": "Handling",
+      "key": "DeformationMultiplier",
+      "default": "2.0",
+      "description": "DeformationMultiplier"
+    },
+    {
+      "section": "Handling",
+      "key": "DeformationCap",
+      "default": "2.6",
+      "description": "DeformationCap"
+    },
+    {
+      "section": "Handling",
+      "key": "CollisionDamageMultiplier",
+      "default": "1.0",
+      "description": "CollisionDamageMultiplier"
+    },
+    {
+      "section": "Handling",
+      "key": "EngineDamageMultiplier",
+      "default": "1.0",
+      "description": "EngineDamageMultiplier"
+    },
+    {
+      "section": "Mechanical",
+      "key": "EngineDamage",
+      "default": "1.0",
+      "description": "Engine damage depends on the distance between the impact and the engine block"
+    },
+    {
+      "section": "Mechanical",
+      "key": "EngineHealthFloor",
+      "default": "30",
+      "description": "Minimum engine health after an impact (above 0 = no fire caused)"
+    },
+    {
+      "section": "Mechanical",
+      "key": "StallMinKmh",
+      "default": "22",
+      "description": "StallMinKmh"
+    },
+    {
+      "section": "Mechanical",
+      "key": "RadiatorMinKmh",
+      "default": "22",
+      "description": "RadiatorMinKmh"
+    },
+    {
+      "section": "Mechanical",
+      "key": "WindscreenBreakKmh",
+      "default": "45",
+      "description": "WindscreenBreakKmh"
+    },
+    {
+      "section": "Mechanical",
+      "key": "RadiatorAndOverheat",
+      "default": "true",
+      "description": "Punctured radiator -> coolant loss -> overheating -> engine dies"
+    },
+    {
+      "section": "Mechanical",
+      "key": "OilLeaks",
+      "default": "true",
+      "description": "OilLeaks"
+    },
+    {
+      "section": "Mechanical",
+      "key": "FuelTankLeaks",
+      "default": "true",
+      "description": "Violent rear impact -> punctured fuel tank (fuel leak, no forced explosion)"
+    },
+    {
+      "section": "Mechanical",
+      "key": "TyreDamage",
+      "default": "true",
+      "description": "TyreDamage"
+    },
+    {
+      "section": "Mechanical",
+      "key": "SteeringMisalignment",
+      "default": "true",
+      "description": "Bent front axle: the car pulls to one side"
+    },
+    {
+      "section": "Mechanical",
+      "key": "MaxSteeringPull",
+      "default": "0.22",
+      "description": "MaxSteeringPull"
+    },
+    {
+      "section": "Mechanical",
+      "key": "PowerLossWhenDamaged",
+      "default": "true",
+      "description": "Power loss when the engine is damaged (limp mode)"
+    },
+    {
+      "section": "Mechanical",
+      "key": "DeadEngineHealth",
+      "default": "100",
+      "description": "Below this: the engine no longer restarts"
+    },
+    {
+      "section": "Mechanical",
+      "key": "DoorsHoodTrunkBreak",
+      "default": "true",
+      "description": "DoorsHoodTrunkBreak"
+    },
+    {
+      "section": "Mechanical",
+      "key": "WindowsBreak",
+      "default": "true",
+      "description": "WindowsBreak"
+    },
+    {
+      "section": "Occupants",
+      "key": "Enabled",
+      "default": "true",
+      "description": "Enabled"
+    },
+    {
+      "section": "Occupants",
+      "key": "NpcInjury",
+      "default": "1.0",
+      "description": "NPC injuries proportional to delta-V (seat belt = -55 %)"
+    },
+    {
+      "section": "Occupants",
+      "key": "NpcSeatbeltPercent",
+      "default": "90",
+      "description": "NpcSeatbeltPercent"
+    },
+    {
+      "section": "Occupants",
+      "key": "NpcEjection",
+      "default": "true",
+      "description": "NPCs without a seat belt are thrown through the windscreen in a violent frontal impact"
+    },
+    {
+      "section": "Occupants",
+      "key": "EjectionMinKmh",
+      "default": "50",
+      "description": "EjectionMinKmh"
+    },
+    {
+      "section": "Occupants",
+      "key": "BloodAndBruises",
+      "default": "true",
+      "description": "BloodAndBruises"
+    },
+    {
+      "section": "Player",
+      "key": "LastingInjuries",
+      "default": "false",
+      "description": "LastingInjuries"
+    },
+    {
+      "section": "Player",
+      "key": "MechanicalDamage",
+      "default": "false",
+      "description": "Mechanical failures (engine, radiator, oil, stall, tyres, steering): false = NPCs only"
+    },
+    {
+      "section": "Player",
+      "key": "Injury",
+      "default": "0.85",
+      "description": "Player injuries (1.0 = same as NPCs)"
+    },
+    {
+      "section": "Player",
+      "key": "CanDieInCrash",
+      "default": "true",
+      "description": "false = the impact cannot kill the player (health kept above the fatal threshold)"
+    },
+    {
+      "section": "Player",
+      "key": "AutoBuckleSeatbelt",
+      "default": "true",
+      "description": "AutoBuckleSeatbelt"
+    },
+    {
+      "section": "Player",
+      "key": "EjectionWhenUnbelted",
+      "default": "true",
+      "description": "Left at false: GameplayFixesV already blocks the player's ejection (existing choice)"
+    },
+    {
+      "section": "Player",
+      "key": "CameraShake",
+      "default": "true",
+      "description": "CameraShake"
+    },
+    {
+      "section": "Player",
+      "key": "DazeScreenEffect",
+      "default": "false",
+      "description": "Blurred vision after a big impact"
+    },
+    {
+      "section": "Player",
+      "key": "BriefControlLoss",
+      "default": "false",
+      "description": "Stunned for a short moment after an impact > 45 km/h"
+    },
+    {
+      "section": "Player",
+      "key": "ControlLossMaxMs",
+      "default": "1200",
+      "description": "ControlLossMaxMs"
+    },
+    {
+      "section": "Player",
+      "key": "SeatbeltWarning",
+      "default": "true",
+      "description": "Red \"SEATBELT\" text if not buckled while driving"
+    },
+    {
+      "section": "NPC",
+      "key": "Reactions",
+      "default": "true",
+      "description": "NPC drivers: brake, hazard lights, get out of the vehicle on heavy damage, call for help"
+    },
+    {
+      "section": "NPC",
+      "key": "ReactionMinKmh",
+      "default": "20",
+      "description": "ReactionMinKmh"
+    },
+    {
+      "section": "Performance",
+      "key": "TrackRadius",
+      "default": "110",
+      "description": "TrackRadius"
+    },
+    {
+      "section": "Performance",
+      "key": "MaxTrackedVehicles",
+      "default": "48",
+      "description": "MaxTrackedVehicles"
+    },
+    {
+      "section": "Performance",
+      "key": "ScanIntervalMs",
+      "default": "400",
+      "description": "ScanIntervalMs"
+    },
+    {
+      "section": "Keys",
+      "key": "Seatbelt",
+      "default": "Control+Shift+L",
+      "description": "Format: Control+Shift+L  (free keys according to the key audit of your mods)"
+    },
+    {
+      "section": "Keys",
+      "key": "ToggleMod",
+      "default": "Control+Alt+R",
+      "description": "ToggleMod"
+    }
+  ],
+  "bus": {
+    "publishes": [],
+    "reads": []
+  },
+  "tests": {
+    "count": 70,
+    "bench": "tests/CrashTests.cs",
+    "what": "CrashRules math: severity, zones, deformation, engine damage, overheating, injuries, belts, ejection, handling sanity, teleport filter, delta-V ring buffer, braking-is-not-a-crash, airbag/injury/rollover odds, black-box line."
+  },
+  "stats": {
+    "cs_lines": 2166,
+    "source_files": 4
+  },
+  "status": {
+    "level": "field-tested",
+    "evidence": "RealCrashV.log has 786 lines over 2026-11-13 to 2026-11-16: 338 crash events, 123 rollovers, 222 911 calls, 34 hit-and-run events, 32 knockouts and 28 fender benders; no errors."
+  },
+  "compat": {
+    "legacy": "supported",
+    "enhanced_compile": "ok",
+    "enhanced_runtime": "untested"
+  },
+  "player_safety": "Occupant injury and ejection skip the player (if (isPlayer) continue), so a crash cannot injure or kill the player. Crumple, part and wheel damage are NPC-car only; mechanical failures hit the player's car only if MechanicalDamage = true (default false). The player's car model is put back to vanilla handling while driven. The [Player] injury options are legacy and inactive in this build. One consequence remains: leaving the scene of an accident you caused can raise the wanted level (hit-and-run).",
+  "limitations": [
+    "The player never feels crash injuries by design",
+    "Hit-and-run can give the player 1-2 wanted stars",
+    "GTA physics decides the bounce; damage is applied after the fact",
+    "Tuned on one laptop; dense traffic can reach the tracked-vehicle cap"
+  ],
+  "roadmap": [
+    "Optional opt-in player injuries",
+    "Enhanced SHVDN runtime test"
+  ],
+  "history": [
+    {
+      "date": "2026-11-13",
+      "event": "Project created, first install and backup"
+    },
+    {
+      "date": "2026-11-14",
+      "event": "Refactoring: the mod applies to NPCs only (player feedback removed)"
+    },
+    {
+      "date": "2026-11-15",
+      "event": "Last build: 70 checks passed"
+    },
+    {
+      "date": "2026-11-16",
+      "event": "Last gameplay log lines"
+    }
+  ],
+  "human_contributions": [
+    "The project owner set the 'nothing can kill me' rule: crash death and injuries are NPC-only",
+    "The project owner asked for BeamNG.drive-style realism for crashes between other drivers",
+    "The project owner noted that GameplayFixesV already blocks the player's ejection, so that option stays off"
+  ],
+  "source_matched": "RealCrashV.dll in the project folder has the same SHA-256 as the copy in the profile manager's Desactives folder (F31E93A0...)",
+  "excluded": [
+    "Compiled DLL and test exe, installer and rollback scripts, BACKUP_* folders, French README"
+  ]
+}

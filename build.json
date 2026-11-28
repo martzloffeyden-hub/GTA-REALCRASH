@@ -1,0 +1,6 @@
+{ "name": "RealCrash V", "version": "1.0.0",
+  "assemblies": [ { "name": "RealCrashV", "target": "library", "sources": ["src/*.cs"], "refs": ["ScriptHookVDotNet3.dll"] } ],
+  "tests": [ { "name": "CrashTests", "sources": ["src/CrashRules.cs", "tests/CrashTests.cs"] } ],
+  "script_types": [ { "assembly": "RealCrashV", "type": "RealCrashV.RealCrash" } ],
+  "package": { "scripts/RealCrashV.dll": "build/RealCrashV.dll", "scripts/RealCrashV.ini": "RealCrashV.ini" },
+  "runtime_files": ["scripts/RealCrashV.log"] }

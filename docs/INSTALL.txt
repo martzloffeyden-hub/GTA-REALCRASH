@@ -1,0 +1,24 @@
+RealCrash V 1.0.0 - install
+
+BeamNG-style crash consequences for every car you see crash
+
+REQUIREMENTS (GTA V Legacy, story mode)
+  - ScriptHookV matching your game build
+  - ScriptHookVDotNet 3 3.7.0 nightly (built against nightly.188)
+
+INSTALL
+  1. Right-click the zip > Properties > Unblock, then extract it.
+  2. Copy the "scripts" folder into your GTA V folder (next to GTA5.exe). It adds:
+     scripts/RealCrashV.dll
+     scripts/RealCrashV.ini
+  3. Start story mode.
+
+CONTROLS
+  Ctrl+Shift+L           Toggle the player's seat belt
+  Ctrl+Alt+R             Mod on/off
+
+UNINSTALL
+  Delete the files above (plus the .log / state files the mod created next to them).
+
+Never use script mods in GTA Online.
+Docs, source and bug reports: https://github.com/martzloffeyden-hub/GTA-REALCRASH
